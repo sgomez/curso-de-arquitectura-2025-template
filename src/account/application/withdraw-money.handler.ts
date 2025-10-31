@@ -40,13 +40,8 @@ export class WithdrawMoneyHandler {
       )
     )
 
-    account.withdrawal(command.amount)
-
     const occurredAt = command.occurredAt ?? new Date()
-    const transaction = AccountTransaction.createWithdrawal(
-      command.amount,
-      occurredAt
-    )
+    const transaction = account.withdrawal(command.amount, occurredAt)
 
     return this.repository.saveWithdrawal(transaction)
   }

@@ -12,7 +12,10 @@ describe('Account', () => {
     const printer = mock<AccountStatementPrinter>()
     const account = new Account(printer)
 
-    expect(() => account.deposit(100)).not.toThrow()
+    const transaction = account.deposit(100)
+
+    expect(transaction.amount).toBe(100)
+    expect(transaction.type).toBe('DEPOSIT')
   })
 
   it('rejects non positive amounts when depositing', () => {
@@ -24,11 +27,35 @@ describe('Account', () => {
 
   it('delegates statement printing to the injected printer', async () => {
     const printer = mock<AccountStatementPrinter>()
-    const account = new Account(printer)
+    printer.print.mockResolvedValue()
+    const transactions = [
+      AccountTransaction.createDeposit(
+        100,
+        new Date('2024-01-01T10:00:00.000Z')
+      ),
+      AccountTransaction.createWithdrawal(
+        40,
+        new Date('2024-01-02T10:00:00.000Z')
+      ),
+    ]
+    const account = new Account(printer, transactions)
 
     await account.printStatement()
 
-    expect(printer.print).toHaveBeenCalledTimes(1)
+    expect(printer.print).toHaveBeenCalledWith([
+      {
+        occurredAt: new Date('2024-01-01T10:00:00.000Z'),
+        amount: 100,
+        type: 'DEPOSIT',
+        balance: 100,
+      },
+      {
+        occurredAt: new Date('2024-01-02T10:00:00.000Z'),
+        amount: 40,
+        type: 'WITHDRAWAL',
+        balance: 60,
+      },
+    ])
   })
 
   it('allows withdrawing when funds are available', () => {
@@ -41,7 +68,10 @@ describe('Account', () => {
     ]
     const account = new Account(printer, existingTransactions)
 
-    expect(() => account.withdrawal(150)).not.toThrow()
+    const transaction = account.withdrawal(150)
+
+    expect(transaction.amount).toBe(150)
+    expect(transaction.type).toBe('WITHDRAWAL')
   })
 
   it('rejects non positive amounts when withdrawing', () => {

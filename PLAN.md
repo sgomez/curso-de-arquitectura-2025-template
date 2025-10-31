@@ -26,12 +26,11 @@ Este plan guía el desarrollo iterativo de la kata usando TDD, arquitectura hexa
 - Señala el origen del evento `WithdrawWasDone` sin emitirlo todavía.
 
 ## Iteración 3 – Reporte de movimientos (statement)
-- Crea la prueba de aceptación e2e para `GET /account/statement`, asegurando que lista transacciones ordenadas y muestra el saldo acumulado.
-- Añade una prueba de integración que ejercite el servicio o repositorio encargado de recuperar transacciones y calcular el statement.
-- Implementa `Account.printStatement` generando el reporte en memoria a partir de las transacciones persistidas.
-- No persistas el balance en BD; calcula el saldo en la capa de dominio.
-- Documenta el endpoint en Swagger.
-- Crea una prueba unitaria de `Account.printStatement` para validar el cálculo acumulado con un conjunto reducido de transacciones.
+- Crea la prueba de aceptación e2e para `GET /transactions/statement`, garantizando que devuelve las líneas en orden cronológico con el balance acumulado.
+- Refuerza las pruebas unitarias de `Account.printStatement` para comprobar que el printer recibe las líneas correctas.
+- Amplía `Account` para guardar el historial, generar líneas con saldo acumulado y devolver las transacciones creadas al depositar/retirar.
+- Introduce `GetAccountStatementHandler` y un printer acumulador que permitan rehidratar la cuenta desde el repositorio.
+- Expón `GET /transactions/statement` en el controlador y documéntalo en Swagger.
 
 ## Iteración 4 – Modelado de eventos
 - Crea primero una prueba de integración que verifique la emisión de `DepositWasDone` y `WithdrawWasDone` a través de un bus o event store en memoria.

@@ -40,13 +40,8 @@ export class DepositMoneyHandler {
       )
     )
 
-    account.deposit(command.amount)
-
     const occurredAt = command.occurredAt ?? new Date()
-    const transaction = AccountTransaction.createDeposit(
-      command.amount,
-      occurredAt
-    )
+    const transaction = account.deposit(command.amount, occurredAt)
 
     return this.repository.saveDeposit(transaction)
   }

@@ -95,4 +95,44 @@ describe('Transactions (acceptance)', () => {
     const storedTransactions = await prisma.transaction.findMany({})
     expect(storedTransactions).toHaveLength(0)
   })
+
+  it('returns the account statement with running balance', async () => {
+    await request(app.getHttpServer())
+      .post('/transactions/deposit')
+      .send({ amount: 400 })
+      .expect(201)
+
+    await new Promise((resolve) => setTimeout(resolve, 5))
+
+    await request(app.getHttpServer())
+      .post('/transactions/withdraw')
+      .send({ amount: 150 })
+      .expect(201)
+
+    const response = await request(app.getHttpServer())
+      .get('/transactions/statement')
+      .expect(200)
+
+    const body = response.body as Array<{
+      date: string
+      amount: number
+      type: string
+      balance: number
+    }>
+
+    expect(body).toHaveLength(2)
+    expect(body[0]).toMatchObject({
+      amount: 400,
+      type: 'DEPOSIT',
+      balance: 400,
+    })
+    expect(new Date(body[0].date).toISOString()).toBe(body[0].date)
+
+    expect(body[1]).toMatchObject({
+      amount: 150,
+      type: 'WITHDRAWAL',
+      balance: 250,
+    })
+    expect(new Date(body[1].date).toISOString()).toBe(body[1].date)
+  })
 })

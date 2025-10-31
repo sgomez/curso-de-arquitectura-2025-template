@@ -1,4 +1,10 @@
-import { BadRequestException, Body, Controller, Post } from '@nestjs/common'
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Get,
+  Post,
+} from '@nestjs/common'
 import {
   ApiOperation,
   ApiProperty,
@@ -9,6 +15,7 @@ import { Type } from 'class-transformer'
 import { IsInt, Min } from 'class-validator'
 import { DepositMoneyCommand } from '../application/deposit-money.command'
 import { DepositMoneyHandler } from '../application/deposit-money.handler'
+import { GetAccountStatementHandler } from '../application/get-account-statement.handler'
 import type { PersistedTransaction } from '../application/transaction.repository'
 import { WithdrawMoneyCommand } from '../application/withdraw-money.command'
 import { WithdrawMoneyHandler } from '../application/withdraw-money.handler'
@@ -37,18 +44,28 @@ interface DepositResponse {
 
 type WithdrawResponse = DepositResponse
 
+interface StatementResponse {
+  date: string
+  amount: number
+  type: 'DEPOSIT' | 'WITHDRAWAL'
+  balance: number
+}
+
 @ApiTags('transactions')
 @Controller('transactions')
 export class TransactionsController {
   private readonly depositHandler: DepositMoneyHandler
   private readonly withdrawHandler: WithdrawMoneyHandler
+  private readonly statementHandler: GetAccountStatementHandler
 
   constructor(
     depositHandler: DepositMoneyHandler,
-    withdrawHandler: WithdrawMoneyHandler
+    withdrawHandler: WithdrawMoneyHandler,
+    statementHandler: GetAccountStatementHandler
   ) {
     this.depositHandler = depositHandler
     this.withdrawHandler = withdrawHandler
+    this.statementHandler = statementHandler
   }
 
   @Post('deposit')
@@ -95,6 +112,20 @@ export class TransactionsController {
 
       throw error
     }
+  }
+
+  @Get('statement')
+  @ApiOperation({ summary: 'Return the account statement' })
+  @ApiResponse({ status: 200, description: 'Statement generated successfully' })
+  async statement(): Promise<StatementResponse[]> {
+    const statement = await this.statementHandler.execute()
+
+    return statement.map((line) => ({
+      date: line.occurredAt.toISOString(),
+      amount: line.amount,
+      type: line.type,
+      balance: line.balance,
+    }))
   }
 
   private mapToResponse(transaction: PersistedTransaction): DepositResponse {
