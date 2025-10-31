@@ -283,6 +283,7 @@ UpgradeLog*.htm
 *.mdf
 *.ldf
 *.ndf
+*.sqlite
 
 # Business Intelligence projects
 *.rdl.data
@@ -398,3 +399,7 @@ Temporary Items
 dist
 .webpack
 .serverless/**/*.zip
+
+/generated/prisma
+
+/generated/prisma

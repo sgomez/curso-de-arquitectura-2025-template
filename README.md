@@ -1,98 +1,46 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Kata de Cuenta Bancaria
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Este repositorio contiene la plantilla base para desarrollar la Bank Kata utilizando NestJS y Prisma. El objetivo de la kata es modelar los movimientos de una cuenta corriente y generar estados de cuenta basados en depósitos y retiros. El enfoque está en la lógica de dominio y en practicar un diseño limpio que separa datos persistidos de vistas calculadas.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+- **Depositar dinero:** registrar montos positivos que incrementan la cuenta.
+- **Retirar dinero:** validar fondos suficientes y registrar montos negativos.
+- **Generar extractos:** ordenar transacciones por fecha y producir saldos acumulados sin persistirlos.
 
-## Description
+La aplicación ya incluye la infraestructura necesaria (NestJS y Prisma) para que te concentres en implementar los casos de uso y las pruebas de aceptación.
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Estructura del proyecto
 
-## Project setup
+- `src/` aloja el código de la aplicación NestJS (módulos, controladores, servicios).
+- `prisma/` contiene el esquema `schema.prisma` y las migraciones iniciales.
+- `test/` agrupa las pruebas end-to-end con Vitest.
+- `generated/` se crea automáticamente al generar el cliente de Prisma.
 
-```bash
-$ npm install
-```
+## Scripts disponibles
 
-## Compile and run the project
+- `npm run start` inicia la aplicación en modo estándar.
+- `npm run start:dev` levanta el servidor con recarga automática.
+- `npm run start:prod` ejecuta la versión compilada desde `dist/`.
+- `npm run build` transpila el proyecto.
+- `npm run format` aplica las reglas de Ultracite y `npm run lint` valida el estilo.
+- `npm run test`, `npm run test:watch`, `npm run test:e2e`, `npm run test:cov` ejecutan las suites de pruebas con Vitest.
+- `npm run prisma:migrate` aplica las migraciones al esquema de Prisma.
+- `npm run prisma:generate` regenera el cliente de Prisma si cambias el esquema.
 
-```bash
-# development
-$ npm run start
+## Instalación
 
-# watch mode
-$ npm run start:dev
+1. Verifica los requisitos mínimos: Node.js 20+ y npm 10+.
+2. Clona el repositorio y entra en el directorio del proyecto.
+3. Instala dependencias con `npm install`.
+4. Ajusta la cadena de conexión en `.env` si necesitas usar otra base de datos.
+5. Inicializa la base de datos ejecutando `npm run prisma:migrate`. Esto crea el archivo SQLite y asegura que el esquema esté al día.
+6. Arranca la aplicación con `npm run start:dev` y comienza a implementar la lógica de la kata.
 
-# production mode
-$ npm run start:prod
-```
+Las migraciones iniciales y la generación del cliente se encuentran incluidas, por lo que solo tendrás que regenerar artefactos cuando modifiques el esquema de Prisma.
 
-## Run tests
+## Próximos pasos sugeridos
 
-```bash
-# unit tests
-$ npm run test
+- Diseña los casos de uso principales (depositar, retirar, imprimir extracto).
+- Implementa las pruebas de aceptación fuera adentro (primero e2e, luego unidades).
+- Extiende el esquema de Prisma si en una fase posterior necesitas entidades adicionales.
 
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
-```
-
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
-
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+¡Disfruta la kata y mantén el enfoque en la claridad del dominio!***

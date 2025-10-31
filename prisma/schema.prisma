@@ -1,0 +1,29 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Transaction {
+  id               Int                @id @default(autoincrement())
+  amount           Int
+  type             String
+  occurredAt       DateTime           @default(now())
+  description      String?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  @@index([occurredAt])
+  @@index([type])
+}
+
+model AccountReadModel {
+  id      Int      @id
+  date    DateTime
+  amount  Int
+  balance Int
+}
