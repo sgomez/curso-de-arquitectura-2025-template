@@ -18,11 +18,12 @@ Este plan guía el desarrollo iterativo de la kata usando TDD, arquitectura hexa
 - Señala el lugar exacto donde emitirás el evento `DepositWasDone`, pero no lo publiques aún (por ejemplo, deja un método vacío o un comentario).
 
 ## Iteración 2 – Retiros válidos
-- Crea la prueba de aceptación e2e para `POST /transactions/withdraw`, incluyendo el caso de fondos insuficientes.
-- Añade una prueba unitaria de `Account.withdrawal` para cubrir la regla de saldo disponible y la excepción asociada.
-- Extiende `Account.withdrawal` y el command handler correspondiente, validando fondos suficientes.
-- Implementa los adaptadores de repositorio siguiendo el mismo patrón del depósito.
-- Amplía la documentación de Swagger para cubrir el retiro y marca dónde ocurrirá el evento `WithdrawWasDone` sin emitirlo todavía.
+- Crea las pruebas de aceptación e2e para `POST /transactions/withdraw`: una para un retiro válido y otra para fondos insuficientes.
+- Añade pruebas unitarias de `Account.withdrawal` que cubran montos válidos, montos no positivos y la validación de fondos disponibles.
+- Introduce los casos de uso `WithdrawMoneyCommand` / `WithdrawMoneyHandler`, rehidratando la cuenta a partir del historial persistido.
+- Amplía la infraestructura (repositorio Prisma) para listar transacciones y almacenar retiros con `type` `WITHDRAWAL`.
+- Expone el endpoint `POST /transactions/withdraw` en el controlador, propagando los mensajes de error adecuados y documentándolo en Swagger.
+- Señala el origen del evento `WithdrawWasDone` sin emitirlo todavía.
 
 ## Iteración 3 – Reporte de movimientos (statement)
 - Crea la prueba de aceptación e2e para `GET /account/statement`, asegurando que lista transacciones ordenadas y muestra el saldo acumulado.

@@ -2,11 +2,8 @@ import { Module } from '@nestjs/common'
 import { TransactionsController } from './api/transactions.controller'
 import { DepositMoneyHandler } from './application/deposit-money.handler'
 import { TransactionRepositoryToken } from './application/transaction.repository'
-import { Account } from './domain/account'
-import {
-  type AccountStatementPrinter,
-  AccountStatementPrinterToken,
-} from './domain/account-statement-printer'
+import { WithdrawMoneyHandler } from './application/withdraw-money.handler'
+import { AccountStatementPrinterToken } from './domain/account-statement-printer'
 import { NullAccountStatementPrinter } from './infrastructure/null-account-statement-printer'
 import { PrismaTransactionRepository } from './infrastructure/prisma-transaction.repository'
 
@@ -14,6 +11,7 @@ import { PrismaTransactionRepository } from './infrastructure/prisma-transaction
   controllers: [TransactionsController],
   providers: [
     DepositMoneyHandler,
+    WithdrawMoneyHandler,
     PrismaTransactionRepository,
     NullAccountStatementPrinter,
     {
@@ -23,11 +21,6 @@ import { PrismaTransactionRepository } from './infrastructure/prisma-transaction
     {
       provide: AccountStatementPrinterToken,
       useExisting: NullAccountStatementPrinter,
-    },
-    {
-      provide: Account,
-      useFactory: (printer: AccountStatementPrinter) => new Account(printer),
-      inject: [AccountStatementPrinterToken],
     },
   ],
 })

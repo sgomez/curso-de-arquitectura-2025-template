@@ -56,4 +56,43 @@ describe('Transactions (acceptance)', () => {
 
     expect(response.body.message).toBe('Amount must be a positive integer')
   })
+
+  it('stores a withdrawal transaction when funds are available', async () => {
+    await request(app.getHttpServer())
+      .post('/transactions/deposit')
+      .send({ amount: 800 })
+      .expect(201)
+
+    const response = await request(app.getHttpServer())
+      .post('/transactions/withdraw')
+      .send({ amount: 300 })
+      .expect(201)
+
+    const body = response.body
+
+    expect(body.id).toBeGreaterThan(0)
+    expect(body.amount).toBe(300)
+    expect(body.type).toBe('WITHDRAWAL')
+    expect(body.occurredAt).toBeTypeOf('string')
+
+    const storedTransactions = await prisma.transaction.findMany({
+      orderBy: { occurredAt: 'asc' },
+    })
+    expect(storedTransactions).toHaveLength(2)
+    expect(storedTransactions[0].type).toBe('DEPOSIT')
+    expect(storedTransactions[1].type).toBe('WITHDRAWAL')
+    expect(storedTransactions[1].amount).toBe(300)
+  })
+
+  it('rejects withdrawals when funds are insufficient', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/transactions/withdraw')
+      .send({ amount: 100 })
+      .expect(400)
+
+    expect(response.body.message).toBe('Insufficient funds')
+
+    const storedTransactions = await prisma.transaction.findMany({})
+    expect(storedTransactions).toHaveLength(0)
+  })
 })

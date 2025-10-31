@@ -14,6 +14,14 @@ export class PrismaTransactionRepository implements TransactionRepository {
     this.prisma = prisma
   }
 
+  async listTransactions(): Promise<PersistedTransaction[]> {
+    const results = await this.prisma.transaction.findMany({
+      orderBy: { occurredAt: 'asc' },
+    })
+
+    return results.map((record) => this.toPersisted(record))
+  }
+
   async saveDeposit(
     transaction: AccountTransaction
   ): Promise<PersistedTransaction> {
@@ -25,11 +33,34 @@ export class PrismaTransactionRepository implements TransactionRepository {
       },
     })
 
+    return this.toPersisted(created)
+  }
+
+  async saveWithdrawal(
+    transaction: AccountTransaction
+  ): Promise<PersistedTransaction> {
+    const created = await this.prisma.transaction.create({
+      data: {
+        amount: transaction.amount,
+        occurredAt: transaction.occurredAt,
+        type: 'WITHDRAWAL',
+      },
+    })
+
+    return this.toPersisted(created)
+  }
+
+  private toPersisted(record: {
+    id: number
+    amount: number
+    type: 'DEPOSIT' | 'WITHDRAWAL'
+    occurredAt: Date
+  }): PersistedTransaction {
     return {
-      id: created.id,
-      amount: created.amount,
-      type: created.type,
-      occurredAt: created.occurredAt,
+      id: record.id,
+      amount: record.amount,
+      type: record.type,
+      occurredAt: record.occurredAt,
     }
   }
 }
