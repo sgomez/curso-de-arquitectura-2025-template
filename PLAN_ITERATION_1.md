@@ -13,8 +13,8 @@ La meta de la primera iteración es exponer `POST /transactions/deposit`, valida
 - **Act:** Haz un `POST` a `/transactions/deposit` con el payload.
 - **Assert:**  
   - Respuesta HTTP `201`.  
-  - Cuerpo incluye `id` mayor que `0`, `amount` igual a `500`, `type` igual a `DEPOSIT`, `occurredAt` como cadena ISO y `description` nulo.  
-  - La tabla `Transaction` contiene exactamente un registro con los mismos valores.
+  - Cuerpo incluye `id` mayor que `0`, `amount` igual a `500`, `type` igual a `DEPOSIT` y `occurredAt` como cadena ISO.  
+  - La tabla `Transaction` contiene exactamente un registro con esos valores.
 
 ## Paso 2 – Prueba de aceptación: monto inválido
 
@@ -30,47 +30,55 @@ La meta de la primera iteración es exponer `POST /transactions/deposit`, valida
   - El cuerpo contiene el mensaje `Amount must be a positive integer`.  
   - La tabla `Transaction` permanece vacía.
 
-## Paso 3 – Prueba unitaria: depósito válido
+## Paso 3 – Prueba unitaria: depósito aceptado
 
 - **Archivo:** `src/account/domain/account.spec.ts`
-- **Nombre de la suite:** `Account entity`
-- **Nombre de la prueba:** `registers a deposit and updates the balance`
+- **Nombre de la suite:** `Account`
+- **Nombre de la prueba:** `allows depositing a positive integer amount`
 - **Arrange:**  
-  - Instancia `Account` sin transacciones previas.  
-  - Define una fecha fija para el depósito.
-- **Act:** Invoca `account.deposit(100, occurredAt)`.
+  - Crea un mock del `AccountStatementPrinter` con `vitest-mock-extended`.  
+  - Instancia `Account` pasando el mock al constructor.
+- **Act:** Invoca `account.deposit(100)`.
 - **Assert:**  
-  - La transacción devuelta tiene `amount` `100` y la fecha exacta usada.  
-  - `account.getBalance()` retorna `100`.  
-  - `account.getTransactions()` contiene una transacción.
+  - La llamada no lanza ninguna excepción.
 
 ## Paso 4 – Prueba unitaria: depósito inválido
 
 - **Archivo:** `src/account/domain/account.spec.ts`
-- **Nombre de la prueba:** `throws an error when the amount is not positive`
+- **Nombre de la prueba:** `rejects non positive amounts when depositing`
 - **Arrange:**  
-  - Instancia `Account` vacía.  
-  - Prepara la fecha fija.
-- **Act:** Ejecuta `account.deposit(0, occurredAt)` dentro de una función.
+  - Reutiliza la creación de `Account` con un mock del printer.
+- **Act:** Ejecuta `account.deposit(0)` dentro de una función.
 - **Assert:**  
-  - La llamada lanza `InvalidDepositAmountError`.  
-  - El estado interno de la cuenta no cambia (opcional comprobar que el balance sigue en `0` si lo necesitas más adelante).
+  - La llamada lanza `InvalidDepositAmountError`.
 
-## Paso 5 – Implementación
+## Paso 5 – Prueba unitaria: impresión de extracto
+
+- **Archivo:** `src/account/domain/account.spec.ts`
+- **Nombre de la prueba:** `delegates statement printing to the injected printer`
+- **Arrange:**  
+  - Mock del printer y una instancia de `Account`.
+- **Act:** Ejecuta `await account.printStatement()`.
+- **Assert:**  
+  - El mock recibe exactamente una llamada a `print()`.
+
+## Paso 6 – Implementación
 
 1. **Dominio:**  
-   - Crea `Account` con almacenamiento en memoria de transacciones y cálculo de balance.  
-   - Define `AccountTransaction` y el error `InvalidDepositAmountError`.
+   - Implementa `Account` respetando el contrato de la kata (`deposit`, `withdrawal`, `printStatement`).  
+   - Valida el monto positivo en `deposit` y delega `printStatement` en una dependencia `AccountStatementPrinter`.  
+   - Define `AccountTransaction` centrado en valor y fecha del movimiento, además del error `InvalidDepositAmountError`.
 2. **Aplicación:**  
-   - Implementa `DepositMoneyCommand`, `DepositMoneyHandler` y la interfaz `TransactionRepository`.  
-   - La `Account` dentro del handler solo debe validar y producir la transacción.
+   - Implementa `DepositMoneyCommand` (solo monto y fecha opcional).  
+   - Haz que el `DepositMoneyHandler` use la entidad `Account` para validar y construya el `AccountTransaction` antes de persistirlo.  
+   - Declara la interfaz `TransactionRepository`.
 3. **Infraestructura:**  
    - Expone `PrismaModule` y `PrismaService`.  
-   - Implementa `PrismaTransactionRepository` que graba en `Transaction` con `type` fijo `DEPOSIT`.
+   - Implementa `PrismaTransactionRepository` que almacena el depósito con `amount`, `occurredAt` y `type`.
 4. **Entrada/API:**  
    - Define `TransactionsController` con `POST /transactions/deposit`.  
-   - Valida el cuerpo y convierte la respuesta a un DTO plano.  
-   - Documenta el endpoint con Swagger (decoradores `@ApiTags`, `@ApiOperation`, `@ApiResponse`).
+   - Valida que `amount` sea entero positivo y transforma la respuesta.  
+   - Documenta el endpoint con Swagger.
 5. **Módulo principal:**  
    - Registra `AccountModule` y `PrismaModule` en `AppModule`.
 

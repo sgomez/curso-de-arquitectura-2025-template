@@ -10,9 +10,9 @@ Este plan guía el desarrollo iterativo de la kata usando TDD, arquitectura hexa
 - Los tests unitarios capturan reglas de negocio puras en la capa de dominio y actúan como red rápida de feedback.
 
 ## Iteración 1 – Arranque y depósito básico
-- Crea la prueba de aceptación e2e en Vitest para `POST /transactions/deposit`, validando que un depósito correcto persiste la transacción.
-- Añade una prueba unitaria de `Account.deposit` que cubra el incremento correcto del saldo interno y el rechazo de depósitos no positivos.
-- Implementa el controlador Nest, el command handler, el puerto de repositorio y la entidad `Account` con el método `deposit`.
+- Crea la prueba de aceptación e2e en Vitest para `POST /transactions/deposit`, validando que un depósito correcto persiste la transacción con `type` `DEPOSIT`.
+- Añade pruebas unitarias de `Account` que confirmen la aceptación de montos positivos, el rechazo de montos no positivos y la delegación de `printStatement` en el servicio inyectado.
+- Implementa el controlador Nest, el command handler, el puerto de repositorio y la entidad `Account` (solo `deposit`, `withdrawal`, `printStatement`) respetando las reglas establecidas.
 - Persiste la transacción en la tabla `Transaction` sin tocar todavía el read model.
 - Documenta el endpoint en Swagger para poder probarlo manualmente.
 - Señala el lugar exacto donde emitirás el evento `DepositWasDone`, pero no lo publiques aún (por ejemplo, deja un método vacío o un comentario).

@@ -11,7 +11,7 @@ datasource db {
 model Transaction {
   id               Int                @id @default(autoincrement())
   amount           Int
-  type             String
+  type             TransactionType
   occurredAt       DateTime           @default(now())
 
   @@index([occurredAt])
@@ -23,4 +23,9 @@ model AccountReadModel {
   date    DateTime
   amount  Int
   balance Int
+}
+
+enum TransactionType {
+  DEPOSIT
+  WITHDRAWAL
 }
