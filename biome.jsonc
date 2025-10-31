@@ -18,11 +18,14 @@
     "formatter": {
       "semicolons": "asNeeded",
       "quoteStyle": "single"
+    },
+    "parser": {
+      "unsafeParameterDecoratorsEnabled": true
     }
   },
   "overrides": [
     {
-      "includes": ["./test/**/*"],
+      "includes": ["**/*.spec.ts", "**/*.e2e-spec.ts"],
       "linter": {
         "rules": {
           "style": {

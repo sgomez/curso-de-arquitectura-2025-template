@@ -1,4 +1,5 @@
 Disallow the use of parameter properties in class constructors
+Enforce type definitions to consistently use interface instead type
 No consecutive spaces in regex literals
 Avoid `arguments`, comma op, and primitive type aliases
 No empty type params in type aliases and interfaces
