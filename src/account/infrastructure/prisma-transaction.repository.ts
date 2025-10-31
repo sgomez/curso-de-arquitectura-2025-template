@@ -1,10 +1,7 @@
 import { Injectable } from '@nestjs/common'
 import { PrismaService } from '@/prisma/prisma.service'
-import type {
-  PersistedTransaction,
-  TransactionRepository,
-} from '../application/transaction.repository'
-import type { AccountTransaction } from '../domain/account-transaction'
+import { Transaction } from '../domain/transaction'
+import type { TransactionRepository } from '../domain/transaction.repository'
 
 @Injectable()
 export class PrismaTransactionRepository implements TransactionRepository {
@@ -14,53 +11,30 @@ export class PrismaTransactionRepository implements TransactionRepository {
     this.prisma = prisma
   }
 
-  async listTransactions(): Promise<PersistedTransaction[]> {
+  async list(): Promise<Transaction[]> {
     const results = await this.prisma.transaction.findMany({
       orderBy: { occurredAt: 'asc' },
     })
 
-    return results.map((record) => this.toPersisted(record))
+    return results.map((record) =>
+      Transaction.rehydrate({
+        id: record.id,
+        amount: record.amount,
+        occurredAt: record.occurredAt,
+        type: record.type,
+      })
+    )
   }
 
-  async saveDeposit(
-    transaction: AccountTransaction
-  ): Promise<PersistedTransaction> {
+  async save(transaction: Transaction): Promise<Transaction> {
     const created = await this.prisma.transaction.create({
       data: {
         amount: transaction.amount,
         occurredAt: transaction.occurredAt,
-        type: 'DEPOSIT',
+        type: transaction.type,
       },
     })
 
-    return this.toPersisted(created)
-  }
-
-  async saveWithdrawal(
-    transaction: AccountTransaction
-  ): Promise<PersistedTransaction> {
-    const created = await this.prisma.transaction.create({
-      data: {
-        amount: transaction.amount,
-        occurredAt: transaction.occurredAt,
-        type: 'WITHDRAWAL',
-      },
-    })
-
-    return this.toPersisted(created)
-  }
-
-  private toPersisted(record: {
-    id: number
-    amount: number
-    type: 'DEPOSIT' | 'WITHDRAWAL'
-    occurredAt: Date
-  }): PersistedTransaction {
-    return {
-      id: record.id,
-      amount: record.amount,
-      type: record.type,
-      occurredAt: record.occurredAt,
-    }
+    return transaction.withId(created.id)
   }
 }

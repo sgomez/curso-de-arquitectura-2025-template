@@ -2,19 +2,19 @@ import type {
   AccountStatementLine,
   AccountStatementPrinter,
 } from './account-statement-printer'
-import { AccountTransaction } from './account-transaction'
 import { InsufficientFundsError } from './errors/insufficient-funds.error'
 import { InvalidDepositAmountError } from './errors/invalid-deposit-amount.error'
 import { InvalidWithdrawalAmountError } from './errors/invalid-withdrawal-amount.error'
+import { Transaction } from './transaction'
 
 export class Account {
   private readonly statementPrinter: AccountStatementPrinter
-  private readonly transactions: AccountTransaction[]
+  private readonly transactions: Transaction[]
   private balance: number
 
   constructor(
     statementPrinter: AccountStatementPrinter,
-    transactions: AccountTransaction[] = []
+    transactions: Transaction[] = []
   ) {
     this.statementPrinter = statementPrinter
     this.transactions = [...transactions].sort(
@@ -23,12 +23,12 @@ export class Account {
     this.balance = Account.calculateBalance(this.transactions)
   }
 
-  deposit(amount: number, occurredAt: Date = new Date()): AccountTransaction {
+  deposit(amount: number, occurredAt: Date = new Date()): Transaction {
     if (!Number.isInteger(amount) || amount <= 0) {
       throw new InvalidDepositAmountError()
     }
 
-    const transaction = AccountTransaction.createDeposit(amount, occurredAt)
+    const transaction = Transaction.deposit(amount, occurredAt)
     this.transactions.push(transaction)
     this.balance += amount
     this.sortTransactions()
@@ -36,10 +36,7 @@ export class Account {
     return transaction
   }
 
-  withdrawal(
-    amount: number,
-    occurredAt: Date = new Date()
-  ): AccountTransaction {
+  withdrawal(amount: number, occurredAt: Date = new Date()): Transaction {
     if (!Number.isInteger(amount) || amount <= 0) {
       throw new InvalidWithdrawalAmountError()
     }
@@ -48,7 +45,7 @@ export class Account {
       throw new InsufficientFundsError()
     }
 
-    const transaction = AccountTransaction.createWithdrawal(amount, occurredAt)
+    const transaction = Transaction.withdrawal(amount, occurredAt)
     this.transactions.push(transaction)
     this.balance -= amount
     this.sortTransactions()
@@ -68,7 +65,7 @@ export class Account {
   }
 
   private static buildStatement(
-    transactions: AccountTransaction[]
+    transactions: Transaction[]
   ): AccountStatementLine[] {
     let runningBalance = 0
 
@@ -87,7 +84,7 @@ export class Account {
     })
   }
 
-  private static calculateBalance(transactions: AccountTransaction[]): number {
+  private static calculateBalance(transactions: Transaction[]): number {
     return transactions.reduce(
       (total, transaction) =>
         transaction.type === 'DEPOSIT'

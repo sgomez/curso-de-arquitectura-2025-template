@@ -1,10 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common'
 import { Account } from '../domain/account'
 import type { AccountStatementLine } from '../domain/account-statement-printer'
-import { AccountTransaction } from '../domain/account-transaction'
+import type { TransactionRepository } from '../domain/transaction.repository'
+import { TransactionRepositoryToken } from '../domain/transaction.repository'
 import { CollectingAccountStatementPrinter } from '../infrastructure/collecting-account-statement-printer'
-import type { TransactionRepository } from './transaction.repository'
-import { TransactionRepositoryToken } from './transaction.repository'
 
 @Injectable()
 export class GetAccountStatementHandler {
@@ -17,19 +16,10 @@ export class GetAccountStatementHandler {
   }
 
   async execute(): Promise<AccountStatementLine[]> {
-    const transactions = await this.repository.listTransactions()
+    const transactions = await this.repository.list()
     const printer = new CollectingAccountStatementPrinter()
 
-    const account = new Account(
-      printer,
-      transactions.map((persisted) =>
-        AccountTransaction.rehydrate({
-          amount: persisted.amount,
-          occurredAt: persisted.occurredAt,
-          type: persisted.type,
-        })
-      )
-    )
+    const account = new Account(printer, transactions)
 
     await account.printStatement()
 

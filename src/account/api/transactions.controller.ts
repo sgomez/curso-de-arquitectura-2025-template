@@ -16,12 +16,12 @@ import { IsInt, Min } from 'class-validator'
 import { DepositMoneyCommand } from '../application/deposit-money.command'
 import { DepositMoneyHandler } from '../application/deposit-money.handler'
 import { GetAccountStatementHandler } from '../application/get-account-statement.handler'
-import type { PersistedTransaction } from '../application/transaction.repository'
 import { WithdrawMoneyCommand } from '../application/withdraw-money.command'
 import { WithdrawMoneyHandler } from '../application/withdraw-money.handler'
 import { InsufficientFundsError } from '../domain/errors/insufficient-funds.error'
 import { InvalidDepositAmountError } from '../domain/errors/invalid-deposit-amount.error'
 import { InvalidWithdrawalAmountError } from '../domain/errors/invalid-withdrawal-amount.error'
+import { Transaction } from '../domain/transaction'
 
 class AmountDto {
   @ApiProperty({ example: 500, minimum: 1 })
@@ -128,9 +128,15 @@ export class TransactionsController {
     }))
   }
 
-  private mapToResponse(transaction: PersistedTransaction): DepositResponse {
+  private mapToResponse(transaction: Transaction): DepositResponse {
+    const id = transaction.id
+
+    if (id === undefined) {
+      throw new Error('Persisted transaction is missing id')
+    }
+
     return {
-      id: transaction.id,
+      id,
       amount: transaction.amount,
       type: transaction.type,
       occurredAt: transaction.occurredAt.toISOString(),

@@ -4,13 +4,10 @@ import {
   type AccountStatementPrinter,
   AccountStatementPrinterToken,
 } from '../domain/account-statement-printer'
-import { AccountTransaction } from '../domain/account-transaction'
+import { Transaction } from '../domain/transaction'
+import type { TransactionRepository } from '../domain/transaction.repository'
+import { TransactionRepositoryToken } from '../domain/transaction.repository'
 import type { DepositMoneyCommand } from './deposit-money.command'
-import type {
-  PersistedTransaction,
-  TransactionRepository,
-} from './transaction.repository'
-import { TransactionRepositoryToken } from './transaction.repository'
 
 @Injectable()
 export class DepositMoneyHandler {
@@ -27,22 +24,13 @@ export class DepositMoneyHandler {
     this.statementPrinter = statementPrinter
   }
 
-  async execute(command: DepositMoneyCommand): Promise<PersistedTransaction> {
-    const history = await this.repository.listTransactions()
-    const account = new Account(
-      this.statementPrinter,
-      history.map((persisted) =>
-        AccountTransaction.rehydrate({
-          amount: persisted.amount,
-          occurredAt: persisted.occurredAt,
-          type: persisted.type,
-        })
-      )
-    )
+  async execute(command: DepositMoneyCommand): Promise<Transaction> {
+    const history = await this.repository.list()
+    const account = new Account(this.statementPrinter, history)
 
     const occurredAt = command.occurredAt ?? new Date()
     const transaction = account.deposit(command.amount, occurredAt)
 
-    return this.repository.saveDeposit(transaction)
+    return this.repository.save(transaction)
   }
 }
