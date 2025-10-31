@@ -19,7 +19,8 @@
     "skipLibCheck": true,
     "strictNullChecks": true,
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@/generated/*": ["./generated/*"]
     }
   }
 }
