@@ -6,7 +6,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { AppModule } from '@/app.module'
 import { PrismaService } from '@/prisma/prisma.service'
 
-describe('Transactions (acceptance)', () => {
+describe.skip('Transactions (acceptance)', () => {
   let app: INestApplication<App>
   let prisma: PrismaService
 

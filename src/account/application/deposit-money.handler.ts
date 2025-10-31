@@ -1,5 +1,4 @@
 import { Inject, Injectable } from '@nestjs/common'
-import { Account } from '../domain/account'
 import {
   type AccountStatementPrinter,
   AccountStatementPrinterToken,
@@ -25,12 +24,8 @@ export class DepositMoneyHandler {
   }
 
   async execute(command: DepositMoneyCommand): Promise<Transaction> {
-    const history = await this.repository.list()
-    const account = new Account(this.statementPrinter, history)
-
-    const occurredAt = command.occurredAt ?? new Date()
-    const transaction = account.deposit(command.amount, occurredAt)
-
-    return this.repository.save(transaction)
+    const message = `Not implemented yet: deposit amount=${command.amount} repo=${this.repository.constructor.name} printer=${this.statementPrinter.constructor.name}`
+    await Promise.resolve()
+    throw new Error(message)
   }
 }

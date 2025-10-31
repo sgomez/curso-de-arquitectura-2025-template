@@ -15,45 +15,43 @@ export class Transaction {
   }
 
   static deposit(amount: number, occurredAt: Date): Transaction {
-    return new Transaction({
-      amount,
-      occurredAt,
-      type: 'DEPOSIT',
-    })
+    const message = `Not implemented yet: transaction.deposit amount=${amount} date=${occurredAt.toISOString()}`
+    throw new Error(message)
   }
 
   static withdrawal(amount: number, occurredAt: Date): Transaction {
-    return new Transaction({
-      amount,
-      occurredAt,
-      type: 'WITHDRAWAL',
-    })
+    const message = `Not implemented yet: transaction.withdrawal amount=${amount} date=${occurredAt.toISOString()}`
+    throw new Error(message)
   }
 
   static rehydrate(props: TransactionProps): Transaction {
-    return new Transaction(props)
+    const message = `Not implemented yet: transaction.rehydrate props=${JSON.stringify({ ...props, occurredAt: props.occurredAt.toISOString?.() ?? props.occurredAt })}`
+    throw new Error(message)
   }
 
   withId(id: number): Transaction {
-    return new Transaction({
-      ...this.props,
-      id,
-    })
+    const state = JSON.stringify(this.props)
+    const message = `Not implemented yet: transaction.withId id=${id} state=${state}`
+    throw new Error(message)
   }
 
   get id(): number | undefined {
-    return this.props.id
+    const message = `Not implemented yet: transaction.id getter state=${JSON.stringify(this.props)}`
+    throw new Error(message)
   }
 
   get amount(): number {
-    return this.props.amount
+    const message = `Not implemented yet: transaction.amount getter state=${JSON.stringify(this.props)}`
+    throw new Error(message)
   }
 
   get occurredAt(): Date {
-    return this.props.occurredAt
+    const message = `Not implemented yet: transaction.occurredAt getter state=${JSON.stringify(this.props)}`
+    throw new Error(message)
   }
 
   get type(): TransactionType {
-    return this.props.type
+    const message = `Not implemented yet: transaction.type getter state=${JSON.stringify(this.props)}`
+    throw new Error(message)
   }
 }
