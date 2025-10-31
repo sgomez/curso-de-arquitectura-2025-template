@@ -1,4 +1,4 @@
-import { Logger } from '@nestjs/common'
+import { BadRequestException, Logger, ValidationPipe } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger'
 import { AppModule } from './app.module'
@@ -7,6 +7,26 @@ const PORT = process.env.PORT ?? '3000'
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule)
+
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      transform: true,
+      exceptionFactory: (errors) => {
+        if (errors.length > 0) {
+          const constraints = errors[0]?.constraints
+          if (constraints !== undefined) {
+            const firstConstraint = Object.values(constraints)[0]
+            if (firstConstraint !== undefined) {
+              return new BadRequestException(firstConstraint)
+            }
+          }
+        }
+
+        return new BadRequestException('Validation failed')
+      },
+    })
+  )
 
   const config = new DocumentBuilder()
     .setTitle('Bank Kata')

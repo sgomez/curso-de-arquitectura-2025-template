@@ -1,5 +1,12 @@
 import { BadRequestException, Body, Controller, Post } from '@nestjs/common'
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger'
+import {
+  ApiOperation,
+  ApiProperty,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger'
+import { Type } from 'class-transformer'
+import { IsInt, Min } from 'class-validator'
 import { DepositMoneyCommand } from '../application/deposit-money.command'
 import { DepositMoneyHandler } from '../application/deposit-money.handler'
 import type { PersistedTransaction } from '../application/transaction.repository'
@@ -9,13 +16,17 @@ import { InsufficientFundsError } from '../domain/errors/insufficient-funds.erro
 import { InvalidDepositAmountError } from '../domain/errors/invalid-deposit-amount.error'
 import { InvalidWithdrawalAmountError } from '../domain/errors/invalid-withdrawal-amount.error'
 
-class DepositRequestDto {
+class AmountDto {
+  @ApiProperty({ example: 500, minimum: 1 })
+  @Type(() => Number)
+  @IsInt({ message: 'Amount must be a positive integer' })
+  @Min(1, { message: 'Amount must be a positive integer' })
   amount!: number
 }
 
-class WithdrawRequestDto {
-  amount!: number
-}
+class DepositRequestDto extends AmountDto {}
+
+class WithdrawRequestDto extends AmountDto {}
 
 interface DepositResponse {
   id: number
@@ -47,18 +58,6 @@ export class TransactionsController {
     description: 'Deposit stored successfully',
   })
   async deposit(@Body() body: DepositRequestDto): Promise<DepositResponse> {
-    if (body === undefined) {
-      throw new BadRequestException('Request body is required')
-    }
-
-    if (body.amount === undefined || body.amount === null) {
-      throw new BadRequestException('Amount is required')
-    }
-
-    if (!Number.isInteger(body.amount) || body.amount <= 0) {
-      throw new BadRequestException('Amount must be a positive integer')
-    }
-
     const command = new DepositMoneyCommand(body.amount)
 
     try {
@@ -80,18 +79,6 @@ export class TransactionsController {
     description: 'Withdrawal stored successfully',
   })
   async withdraw(@Body() body: WithdrawRequestDto): Promise<WithdrawResponse> {
-    if (body === undefined) {
-      throw new BadRequestException('Request body is required')
-    }
-
-    if (body.amount === undefined || body.amount === null) {
-      throw new BadRequestException('Amount is required')
-    }
-
-    if (!Number.isInteger(body.amount) || body.amount <= 0) {
-      throw new BadRequestException('Amount must be a positive integer')
-    }
-
     const command = new WithdrawMoneyCommand(body.amount)
 
     try {
