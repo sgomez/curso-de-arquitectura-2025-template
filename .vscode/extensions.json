@@ -3,6 +3,7 @@
     "esbenp.prettier-vscode",
     "vitest.explorer",
     "biomejs.biome",
-    "usernamehw.errorlens"
+    "usernamehw.errorlens",
+    "Prisma.prisma"
   ]
 }
