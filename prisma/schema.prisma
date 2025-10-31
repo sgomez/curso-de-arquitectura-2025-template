@@ -13,9 +13,6 @@ model Transaction {
   amount           Int
   type             String
   occurredAt       DateTime           @default(now())
-  description      String?
-  createdAt        DateTime           @default(now())
-  updatedAt        DateTime           @updatedAt
 
   @@index([occurredAt])
   @@index([type])
